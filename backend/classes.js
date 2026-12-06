@@ -4,7 +4,7 @@ export class Forrageira {
     #diasOcupacaoMax;
     #diasDescansoMin;
 
-    constructor (id, nomePopular, diasOcupacaoMax, diasDescansoMin) {
+    constructor(id, nomePopular, diasOcupacaoMax, diasDescansoMin) {
         if (new.target === Forrageira) {
             throw new Error("Instancie uma espécie específica (Braquiaria, Mombaca ou Massai).");
         }
@@ -14,15 +14,10 @@ export class Forrageira {
         this.#diasDescansoMin = diasDescansoMin;
     }
 
-    //getters
-
-    get id() {return this.#id;}
-    get nomePopular() {return this.#nomePopular;}
-    get diasOcupacaoMax() {return this.#diasOcupacaoMax;}
-    get diasDescansoMin() {return this.#diasDescansoMin;}
-
-
-    // metodo estatico (le a linha do banco)
+    get id() { return this.#id; }
+    get nomePopular() { return this.#nomePopular; }
+    get diasOcupacaoMax() { return this.#diasOcupacaoMax; }
+    get diasDescansoMin() { return this.#diasDescansoMin; }
 
     static criarPorNome(linhaDoBanco) {
         const nome = linhaDoBanco.nome_popular.toLowerCase();
@@ -32,15 +27,13 @@ export class Forrageira {
         if (nome.includes('massai')) {
             return new Massai(linhaDoBanco.id_forrageira, linhaDoBanco.dias_ocupacao_max, linhaDoBanco.dias_descanso_min);
         }
-        return new Braquiaria(linhaDoBanco.id_forrageira, linhaDoBanco.dias_ocupacao_max, linhaDoBanco.dias_descanso_min)
+        return new Braquiaria(linhaDoBanco.id_forrageira, linhaDoBanco.dias_ocupacao_max, linhaDoBanco.dias_descanso_min);
     }
 }
 
-//classes filhas de forrageira
-
 export class Braquiaria extends Forrageira {
     constructor(id, ocupacao = 6, descanso = 28) {
-        super(id, 'Braquiaria Brizhanta', ocupacao, descanso);
+        super(id, 'Braquiária Brizantha', ocupacao, descanso);
     }
 }
 
@@ -56,8 +49,6 @@ export class Massai extends Forrageira {
     }
 }
 
-//encapsulamento e calculo zootecnico
-
 export class LoteBovino {
     #id;
     #identificacao;
@@ -65,26 +56,23 @@ export class LoteBovino {
     #pesoMedioKG;
 
     constructor(id, identificacao, qtdCabecas, pesoMedioKG) {
-    //impedir igual a 0
-    if (qtdCabecas <= 0 || pesoMedioKG <= 0) {
-        throw new Error("Quantidade de cabeças e peso médio devem ser maiores que zero.");
+        if (qtdCabecas <= 0 || pesoMedioKG <= 0) {
+            throw new Error("Quantidade de cabeças e peso médio devem ser maiores que zero.");
         }
-    this.#id = id;
-    this.#identificacao = identificacao;
-    this.#qtdCabecas = Number(qtdCabecas);
-    this.#pesoMedioKG = Number(pesoMedioKG);
+        this.#id = id;
+        this.#identificacao = identificacao;
+        this.#qtdCabecas = Number(qtdCabecas);
+        this.#pesoMedioKG = Number(pesoMedioKG);
     }
 
-    get id() {return this.#id;}
-    get identificacao() {return this.#identificacao;}
-    get qtdCabecas() {return this.#qtdCabecas;}
+    get id() { return this.#id; }
+    get identificacao() { return this.#identificacao; }
+    get qtdCabecas() { return this.#qtdCabecas; }
 
-    //regra Zootecnica 1 UA = 450 kg de peso vivo
     calcularUnidadesAnimais() {
         return (this.#qtdCabecas * this.#pesoMedioKG) / 450;
     }
 
-    //preparar pra virar json pra api
     toJSON() {
         return {
             id: this.#id,
@@ -96,16 +84,14 @@ export class LoteBovino {
     }
 }
 
-//composição e regras de manejo
-
 export class Piquete {
     #id;
     #nome;
     #areaHA;
-    #forrageira; 
+    #forrageira;
     #status;
     #diasCiclo;
-    #loteAtual; //recebe um objeto da classe lotebovino
+    #loteAtual;
 
     constructor(id, nome, areaHA, forrageira, status = 'pronto', diasCiclo = 0, loteAtual = null) {
         this.#id = id;
@@ -116,17 +102,17 @@ export class Piquete {
         this.#diasCiclo = Number(diasCiclo);
         this.#loteAtual = loteAtual;
     }
-    get nome()  {return this.#nome;}
-    get areaHA() {return this.#areaHA;} 
-    get status()  {return this.#status;}
-    get loteAtual() {return this.#loteAtual;}
 
-    //verificar se o gado já pasosu o limite de dias daquele capim
+    get nome() { return this.#nome; }
+    get areaHA() { return this.#areaHA; }
+    get status() { return this.#status; }
+    get loteAtual() { return this.#loteAtual; }
 
     verificarAlertaSolo() {
         return this.#status === 'critico' ||
-        (this.#status === 'em-uso'&& this.#diasCiclo > this.#forrageira.diasOcupacaoMax);
+            (this.#status === 'em-uso' && this.#diasCiclo > this.#forrageira.diasOcupacaoMax);
     }
+
     toJSON() {
         const emPastejo = this.#status === 'em-uso' || this.#status === 'critico';
         return {
@@ -143,43 +129,41 @@ export class Piquete {
     }
 }
 
-//agregação e indicadores gerais 
-    export class Propriedade {
-        #nomeFazenda;
-        #piquetes = [];
-        
-        constructor(nomeFazenda) {
-            this.#nomeFazenda = nomeFazenda;
-        }
+export class Propriedade {
+    #nomeFazenda;
+    #piquetes = [];
 
-        adicionarPiquete(piquete) {
-            this.#piquetes.push(piquete);
-        }
+    constructor(nomeFazenda) {
+        this.#nomeFazenda = nomeFazenda;
+    }
 
-//gerar dashboard
-        gerarDashboard() {
-            const areaTotal = this.#piquetes.reduce((soma, p) => soma + p.areaHA, 0); //.reduce percorre a array acumulando as somas das areas
+    adicionarPiquete(piquete) {
+        this.#piquetes.push(piquete);
+    }
 
-            const areaDescanso = this.#piquetes
-                .filter(p => p.status === 'descanso' || p.status === 'pronto')
-                .reduce((soma, p) => soma + p.areaHA, 0);   //.filter pega só quem estão descansando ou prontos depos soam a area
+    gerarDashboard() {
+        const areaTotal = this.#piquetes.reduce((soma, p) => soma + p.areaHA, 0);
 
-            const totalCabecas = this.#piquetes
+        const areaDescanso = this.#piquetes
+            .filter(p => p.status === 'descanso' || p.status === 'pronto')
+            .reduce((soma, p) => soma + p.areaHA, 0);
+
+        const totalCabecas = this.#piquetes
             .filter(p => p.loteAtual !== null)
             .reduce((soma, p) => soma + p.loteAtual.qtdCabecas, 0);
 
-            const totalUA = this.#piquetes
+        const totalUA = this.#piquetes
             .filter(p => p.loteAtual !== null)
             .reduce((soma, p) => soma + p.loteAtual.calcularUnidadesAnimais(), 0);
 
-            return {
+        return {
             fazenda: this.#nomeFazenda,
             areaTotalHA: Number(areaTotal.toFixed(1)),
             percentualRecuperacao: areaTotal > 0 ? Math.round((areaDescanso / areaTotal) * 100) : 0,
             totalCabecas,
             lotacaoMediaUA: areaTotal > 0 ? Number((totalUA / areaTotal).toFixed(1)) : 0,
             alertasCriticos: this.#piquetes.filter(p => p.verificarAlertaSolo()).map(p => p.nome),
-             piquetes: this.#piquetes.map(p => p.toJSON())
+            piquetes: this.#piquetes.map(p => p.toJSON())
         };
-    }    
+    }
 }

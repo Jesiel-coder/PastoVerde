@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PastoVerde — Gestão de Pastejo Rotacionado</title>
+  <style>
+    :root {
+      --verde-escuro: #1b4332;
+      --verde-medio: #2d6a4f;
+      --verde-claro: #d8f3dc;
+      --amarelo: #ffb703;
+      --vermelho: #d62828;
+      --fundo: #f4f6f5;
+      --texto: #1f2933;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: var(--fundo); color: var(--texto); }
+    header {
+      background: var(--verde-escuro);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    header span { font-size: 0.85rem; background: var(--verde-medio); padding: 4px 10px; border-radius: 12px; }
+    .container { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); border-left: 5px solid var(--verde-medio); }
+    .kpi small { color: #616e7c; font-weight: 600; }
+    .kpi strong { display: block; font-size: 1.5rem; margin-top: 4px; color: var(--verde-escuro); }
+    .alerta-box {
+      background: #fff3cd; border-left: 5px solid var(--amarelo);
+      padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 0.95rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; color: white; }
+    .em-uso { background: var(--amarelo); color: #222; }
+    .descanso { background: #457b9d; }
+    .pronto { background: var(--verde-medio); }
+    .critico { background: var(--vermelho); }
+    button {
+      margin-top: 12px; width: 100%; padding: 10px; border: none; border-radius: 6px;
+      background: var(--verde-escuro); color: white; font-weight: bold; cursor: pointer;
+    }
+    button:hover { background: var(--verde-medio); }
+    .form-box { background: white; padding: 16px; border-radius: 10px; margin-top: 24px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    input, select { padding: 9px; border: 1px solid #cbd2d9; border-radius: 6px; flex: 1; min-width: 140px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌱 PastoVerde — Fazenda Santa Luzia</h1>
+    <span>Modo Campo (Offline Pronto)</span>
+  </header>
+
+  <div class="container">
+    <div class="kpis" id="kpis"></div>
+    <div class="alerta-box" id="alerta"></div>
+    <h2>Piquetes da Propriedade</h2>
+    <div class="grid" id="lista-piquetes"></div>
+
+    <div class="form-box">
+      <h3>+ Cadastrar Novo Piquete</h3>
+      <div class="form-row">
+        <input type="text" id="nome" placeholder="Ex: Piquete 05 - Nascente" />
+        <input type="number" id="area" placeholder="Área (ha)" step="0.1" />
+        <select id="capim">
+          <option value="1">Braquiária Brizantha</option>
+          <option value="2">Capim Mombaça</option>
+          <option value="3">Capim Massai</option>
+        </select>
+        <button style="width: auto; margin-top: 0;" onclick="adicionarPiquete()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:3000/api";
+    const FILA_KEY = "pastoverde_fila_offline";
+    const CACHE_KEY = "pastoverde_dashboard_cache";
+    const HISTORICO_OFFLINE_KEY = "pastoverde_historico_offline";
+
+    const FORRAGEIRAS_INFO = {
+      1: { nome: "Braquiária Brizantha", descanso: 28 },
+      2: { nome: "Capim Mombaça", descanso: 30 },
+      3: { nome: "Capim Massai", descanso: 28 }
+    };
+
+    let estadoDashboard = {
+      fazenda: "Fazenda Santa Luzia",
+      areaTotalHA: 0,
+      percentualRecuperacao: 0,
+      totalCabecas: 0,
+      lotacaoMediaUA: 0,
+      alertasCriticos: [],
+      piquetes: []
+    };
+
+    function getFila() {
+      return JSON.parse(localStorage.getItem(FILA_KEY)) || [];
+    }
+
+    function setFila(fila) {
+      localStorage.setItem(FILA_KEY, JSON.stringify(fila));
+    }
+
+    function enfileirar(acao) {
+      const fila = getFila();
+      fila.push({ ...acao, criadoEm: Date.now() });
+      setFila(fila);
+    }
+
+    function registrarHistoricoLocal(evento) {
+      const hist = JSON.parse(localStorage.getItem(HISTORICO_OFFLINE_KEY)) || [];
+      hist.push({ ...evento, data: new Date().toISOString() });
+      localStorage.setItem(HISTORICO_OFFLINE_KEY, JSON.stringify(hist));
+    }
+
+    function atualizarIndicadorModo(online) {
+      const badgeModo = document.querySelector("header span");
+      const pendentes = getFila().length;
+      if (online) {
+        badgeModo.textContent = pendentes > 0
+          ? `Online (Sincronizando ${pendentes}...)`
+          : "Online (PostgreSQL)";
+      } else {
+        badgeModo.textContent = pendentes > 0
+          ? `Offline (${pendentes} pendente(s))`
+          : "Modo Campo (Offline)";
+      }
+    }
+
+    function recalcularIndicadoresLocais() {
+      const piquetes = estadoDashboard.piquetes || [];
+      const areaTotal = piquetes.reduce((s, p) => s + Number(p.areaHA), 0);
+      const areaRecup = piquetes
+        .filter(p => p.status === "descanso" || p.status === "pronto")
+        .reduce((s, p) => s + Number(p.areaHA), 0);
+
+      estadoDashboard.areaTotalHA = Number(areaTotal.toFixed(1));
+      estadoDashboard.percentualRecuperacao = areaTotal > 0 ? Math.round((areaRecup / areaTotal) * 100) : 0;
+      estadoDashboard.alertasCriticos = piquetes
+        .filter(p => p.status === "critico")
+        .map(p => p.nome);
+    }
+
+    function aplicarOtimistaLocal(acao) {
+      if (acao.tipo === "CRIAR_PIQUETE") {
+        const { nome, areaHA, idForrageira } = acao.payload;
+        const infoCapim = FORRAGEIRAS_INFO[idForrageira] || { nome: "Braquiária Brizantha", descanso: 28 };
+        estadoDashboard.piquetes.push({
+          id: "temp-" + Date.now(),
+          nome,
+          areaHA: Number(areaHA),
+          forrageira: infoCapim.nome,
+          status: "pronto",
+          diasCiclo: infoCapim.descanso,
+          limiteDias: infoCapim.descanso,
+          loteAtual: null
+        });
+      } else if (acao.tipo === "ROTACIONAR_PIQUETE") {
+        const p = estadoDashboard.piquetes.find(item => String(item.id) === String(acao.id));
+        if (p) {
+          p.status = "descanso";
+          p.diasCiclo = 1;
+          p.loteAtual = null;
+          registrarHistoricoLocal({ idPiquete: p.id, piquete: p.nome, acao: "rotacao" });
+        }
+      }
+      recalcularIndicadoresLocais();
+      localStorage.setItem(CACHE_KEY, JSON.stringify(estadoDashboard));
+      render();
+    }
+
+    async function sincronizarFila() {
+      const fila = getFila();
+      if (fila.length === 0) return;
+
+      const restantes = [];
+      for (const item of fila) {
+        try {
+          if (item.tipo === "CRIAR_PIQUETE") {
+            const res = await fetch(`${API_URL}/piquetes`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(item.payload)
+            });
+            if (!res.ok) throw new Error();
+          } else if (item.tipo === "ROTACIONAR_PIQUETE") {
+            const res = await fetch(`${API_URL}/piquetes/${item.id}/rotacionar`, {
+              method: "POST"
+            });
+            if (!res.ok) throw new Error();
+          }
+        } catch {
+          restantes.push(item);
+        }
+      }
+      setFila(restantes);
+      if (restantes.length === 0) {
+        localStorage.removeItem(HISTORICO_OFFLINE_KEY);
+      }
+    }
+
+    async function carregarDados() {
+      try {
+        await sincronizarFila();
+        const res = await fetch(`${API_URL}/dashboard`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Erro ao buscar dashboard");
+
+        estadoDashboard = await res.json();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(estadoDashboard));
+        atualizarIndicadorModo(true);
+      } catch {
+        const cache = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (cache) {
+          estadoDashboard = cache;
+        }
+        atualizarIndicadorModo(false);
+      }
+      render();
+    }
+
+    function render() {
+      const lista = document.getElementById("lista-piquetes");
+      const kpis = document.getElementById("kpis");
+      const alerta = document.getElementById("alerta");
+      lista.innerHTML = "";
+
+      const piquetes = estadoDashboard.piquetes || [];
+      const alertasCriticos = estadoDashboard.alertasCriticos || [];
+
+      piquetes.forEach(p => {
+        const emPastejo = p.status === "em-uso" || p.status === "critico";
+        const labels = {
+          "em-uso": "Em Pastejo",
+          "descanso": "Em Recuperação",
+          "pronto": "Pronto p/ Entrada",
+          "critico": "⚠️ Troca Urgente (Solo)"
+        };
+
+        const infoDias = emPastejo
+          ? `Pastejo: ${p.diasCiclo}/${p.limiteDias} dias`
+          : `Descanso: ${p.diasCiclo}/${p.limiteDias} dias`;
+
+        const textoLote = p.loteAtual
+          ? `${p.loteAtual.identificacao} (${p.loteAtual.qtdCabecas} cab.)`
+          : "Vazio";
+
+        lista.innerHTML += `
+          <div class="card">
+            <span class="badge ${p.status}">${labels[p.status] || p.status}</span>
+            <h3>${p.nome}</h3>
+            <p><strong>Forrageira:</strong> ${p.forrageira} (${p.areaHA} ha)</p>
+            <p><strong>Ocupação:</strong> ${textoLote}</p>
+            <p><strong>Ciclo:</strong> ${infoDias}</p>
+            <button onclick="alternarManejo('${p.id}')">Registrar Rotação / Troca</button>
+          </div>
+        `;
+      });
+
+      kpis.innerHTML = `
+        <div class="kpi"><small>ÁREA TOTAL MANEJADA</small><strong>${Number(estadoDashboard.areaTotalHA || 0).toFixed(1)} ha</strong></div>
+        <div class="kpi"><small>SOLO EM RECUPERAÇÃO</small><strong>${estadoDashboard.percentualRecuperacao ?? 0}%</strong></div>
+        <div class="kpi"><small>REBANHO ATIVO</small><strong>${estadoDashboard.totalCabecas ?? 0} cabeças</strong></div>
+        <div class="kpi"><small>LOTAÇÃO MÉDIA</small><strong>${String(estadoDashboard.lotacaoMediaUA ?? 0).replace(".", ",")} UA/ha</strong></div>
+      `;
+
+      alerta.innerHTML = alertasCriticos.length > 0
+        ? `<strong>Alerta Ambiental:</strong> O <u>${alertasCriticos.join(", ")}</u> ultrapassou o limite de pastejo. Mova o lote para um piquete pronto para evitar compactação do solo.`
+        : `<strong>Tudo certo:</strong> Todos os piquetes estão dentro do limite sustentável de pastejo.`;
+    }
+
+    async function alternarManejo(id) {
+      if (String(id).startsWith("temp-")) {
+        alert("Este piquete foi criado offline e aguarda conexão para sincronizar antes da rotação.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/piquetes/${id}/rotacionar`, {
+          method: "POST"
+        });
+        if (!res.ok) throw new Error();
+        await carregarDados();
+      } catch {
+        const acao = { tipo: "ROTACIONAR_PIQUETE", id };
+        enfileirar(acao);
+        aplicarOtimistaLocal(acao);
+        atualizarIndicadorModo(false);
+        alert("Sem internet: rotação salva no dispositivo (LocalStorage) e será enviada ao PostgreSQL quando reconectar.");
+      }
+    }
+
+    async function adicionarPiquete() {
+      const nome = document.getElementById("nome").value.trim();
+      const areaHA = parseFloat(document.getElementById("area").value);
+      const idForrageira = parseInt(document.getElementById("capim").value, 10);
+
+      if (!nome || isNaN(areaHA) || areaHA <= 0) {
+        return alert("Preencha nome e área válida!");
+      }
+
+      const payload = { nome, areaHA, idForrageira };
+
+      try {
+        const res = await fetch(`${API_URL}/piquetes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+
+        document.getElementById("nome").value = "";
+        document.getElementById("area").value = "";
+        await carregarDados();
+      } catch {
+        const acao = { tipo: "CRIAR_PIQUETE", payload };
+        enfileirar(acao);
+        aplicarOtimistaLocal(acao);
+        atualizarIndicadorModo(false);
+        document.getElementById("nome").value = "";
+        document.getElementById("area").value = "";
+        alert("Sem internet: piquete salvo no LocalStorage e será enviado ao PostgreSQL quando reconectar.");
+      }
+    }
+
+    window.addEventListener("online", carregarDados);
+    carregarDados();
+  </script>
+</body>
+</html>
