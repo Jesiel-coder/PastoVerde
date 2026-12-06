@@ -1,0 +1,155 @@
+@font-face {
+  font-family: "Transcity";
+  src: url("./assets/Transcity.otf");
+}
+
+body {
+  margin: 0;
+  background: #f4f6f5;
+  color: #1f2933;
+}
+
+header {
+  background: #1b4332;
+  color: white;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 {
+  margin: 0;
+  font-family: "Transcity";
+  font-size: 2.3rem;
+}
+
+header span {
+  font-size: 0.85rem;
+  background: #2d6a4f;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.container {
+  font-family: "Times New Roman";
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 0 16px;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.kpi {
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+  border-left: 5px solid #2d6a4f;
+}
+
+.kpi small {
+  color: #616e7c;
+  font-weight: 600;
+}
+
+.kpi strong {
+  display: block;
+  font-size: 1.5rem;
+  margin-top: 4px;
+  color: #1b4332;
+}
+
+.alerta-box {
+  background: #fff3cd;
+  border-left: 5px solid #ffb703;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: white;
+}
+
+.em-uso {
+  background: #ffb703;
+  color: #222;
+}
+
+.descanso {
+  background: #457b9d;
+}
+
+.pronto {
+  background: #2d6a4f;
+}
+
+.critico {
+  background: #d62828;
+}
+
+button {
+  margin-top: 12px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #1b4332;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2d6a4f;
+}
+
+.form-box {
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+  margin-top: 24px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+input,
+select {
+  padding: 9px;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  flex: 1;
+  min-width: 140px;
+}
