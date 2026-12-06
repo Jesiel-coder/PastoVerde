@@ -1,12 +1,20 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { banco } from './banco.js';
 import { Forrageira, LoteBovino, Piquete, Propriedade } from './classes.js';
 
-const app = express();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Entrega os arquivos da pasta frontend automaticamente em http://localhost:3000
+app.use(express.static(path.join(__dirname, '../frontend')));
 
 // ROTA 1: Teste de disponibilidade da API
 app.get('/api/teste', (req, res) => {
