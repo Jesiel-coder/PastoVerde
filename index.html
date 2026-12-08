@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PastoVerde — Gestão de Pastejo Rotacionado</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>🌱 PastoVerde — Fazenda Santa Luzia</h1>
+      <span></span>
+    </header>
+
+    <div class="container">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="form-box">
+        <h3>+ Cadastrar Novo Piquete</h3>
+        <div class="form-row">
+          <label> Nome</label>
+          <span></span>
+          <label> Área (ha)</label>
+          <span></span>
+          <label> Espécie do Capim</label>
+          <span></span>
+        </div>
+
+        <div class="form-row">
+          <input
+            type="text"
+            id="nome"
+            placeholder="Ex: Piquete 05 - Nascente"
+          />
+          <input type="number" id="area" placeholder="Hectáres" step="0.1" />
+          <select id="capim">
+            <option value="1">Braquiária Brizantha</option>
+            <option value="2">Capim Mombaça</option>
+            <option value="3">Capim Massai</option>
+          </select>
+          <button
+            style="width: auto; margin-top: 0"
+            onclick="adicionarPiquete()"
+          >
+            Adicionar
+          </button>
+        </div>
+      </div>
+
+      <h2>Piquetes da Propriedade</h2>
+      <div class="alerta-box" id="alerta"></div>
+      <div class="grid" id="lista-piquetes"></div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
