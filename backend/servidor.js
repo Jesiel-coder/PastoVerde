@@ -14,8 +14,13 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 // ROTA 1: Teste de disponibilidade da API
-app.get('/api/teste', (req, res) => {
-  res.json({ mensagem: 'Servidor PastoVerde funcionando perfeitamente!' });
+app.get('/api/teste', async (req, res) => {
+  try {
+    await banco.query('SELECT 1')
+    res.json({online:true});
+  } catch (erro) {
+  res.status(503).json({ online: false, erro: 'PostgreSQL offline'});
+  }
 });
 
 // ROTA 2: Busca dados no PostgreSQL, monta os objetos e devolve o dashboard + lotes livres
