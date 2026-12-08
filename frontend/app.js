@@ -616,8 +616,42 @@ function fecharModais() {
   document.getElementById("modal-excluir-lote").style.display = "none";
 }
 
-window.addEventListener("online", sincronizarEAtualizar);
+let estavaOnline = null;
+
+async function verificarConexaoBanco() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2000);
+
+    const res = await fetch(`${API_URL}/teste`, {
+      cache: "no-store",
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+
+    if (!res.ok) throw new Error("PostgreSQL offline");
+
+    if (estavaOnline === false || lerFila().length > 0) {
+      await sincronizarEAtualizar();
+    } else {
+      atualizarStatus(true);
+    }
+    estavaOnline = true;
+  } catch {
+    estavaOnline = false;
+    atualizarStatus(false);
+  }
+}
+
+window.addEventListener("online", verificarConexaoBanco);
+window.addEventListener("offline", () => {
+  estavaOnline = false;
+  atualizarStatus(false);
+});
+
 sincronizarEAtualizar();
+setInterval(verificarConexaoBanco, 3000);
+
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js");
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
