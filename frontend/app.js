@@ -652,6 +652,13 @@ window.addEventListener("offline", () => {
 sincronizarEAtualizar();
 setInterval(verificarConexaoBanco, 3000);
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("/sw.js")
+    .then(reg => {
+      console.log("SW registrado:", reg.scope);
+    })
+    .catch(err => {
+      alert("Erro no modo offline (SW): " + err.message);
+    });
 }
