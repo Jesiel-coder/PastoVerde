@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PastoVerde — Gestão de Pastejo Rotacionado</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#1b4332" />
   </head>
 
   <body>
@@ -19,38 +21,159 @@
       <div class="form-box">
         <h3>+ Cadastrar Novo Piquete</h3>
         <div class="form-row">
-          <label> Nome</label>
-          <span></span>
-          <label> Área (ha)</label>
-          <span></span>
-          <label> Espécie do Capim</label>
-          <span></span>
-        </div>
-
-        <div class="form-row">
-          <input
-            type="text"
-            id="nome"
-            placeholder="Ex: Piquete 05 - Nascente"
-          />
-          <input type="number" id="area" placeholder="Hectáres" step="0.1" />
-          <select id="capim">
-            <option value="1">Braquiária Brizantha</option>
-            <option value="2">Capim Mombaça</option>
-            <option value="3">Capim Massai</option>
-          </select>
-          <button
-            style="width: auto; margin-top: 0"
-            onclick="adicionarPiquete()"
-          >
-            Adicionar
-          </button>
+          <div class="field">
+            <label for="nome">Nome do Piquete</label>
+            <input type="text" id="nome" placeholder="Ex: Piquete 05 - Nascente" />
+          </div>
+          <div class="field">
+            <label for="area">Área (ha)</label>
+            <input type="number" id="area" placeholder="Ex: 5.5" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="capim">Espécie do Capim</label>
+            <select id="capim">
+              <option value="1">Braquiária Brizantha</option>
+              <option value="2">Capim Mombaça</option>
+              <option value="3">Capim Massai</option>
+            </select>
+          </div>
+          <button class="btn-add" onclick="adicionarPiquete()">Adicionar</button>
         </div>
       </div>
 
       <h2>Piquetes da Propriedade</h2>
       <div class="alerta-box" id="alerta"></div>
       <div class="grid" id="lista-piquetes"></div>
+
+      <h2 style="margin-top: 32px;">Lotes do Rebanho</h2>
+      <div class="grid" id="lista-lotes"></div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO DO PIQUETE -->
+    <div class="modal-backdrop" id="modal-editar" style="display: none;">
+      <div class="modal">
+        <h3>✏️ Editar Piquete</h3>
+        <input type="hidden" id="edit-id" />
+        <label>Nome</label>
+        <input type="text" id="edit-nome" />
+
+        <label>Área (ha)</label>
+        <input type="number" id="edit-area" step="0.1" />
+
+        <label>Espécie do Capim</label>
+        <select id="edit-capim">
+          <option value="1">Braquiária Brizantha</option>
+          <option value="2">Capim Mombaça</option>
+          <option value="3">Capim Massai</option>
+        </select>
+
+        <label>Estado Atual</label>
+        <select id="edit-status">
+          <option value="pronto">Pronto p/ Entrada</option>
+          <option value="em-uso">Em Pastejo</option>
+          <option value="descanso">Em Recuperação</option>
+          <option value="critico">Crítico (Troca Urgente)</option>
+        </select>
+
+        <label>Dias no Ciclo Atual</label>
+        <input type="number" id="edit-dias" min="0" />
+
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
+          <button onclick="salvarEdicao()">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE ROTAÇÃO / MOVER LOTE -->
+    <div class="modal-backdrop" id="modal-rotacao" style="display: none;">
+      <div class="modal">
+        <h3>🔄 Rotacionar Piquete</h3>
+        <p id="rotacao-desc"></p>
+        <input type="hidden" id="rotacao-id" />
+
+        <label>Destino do Lote</label>
+        <select id="rotacao-destino"></select>
+
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
+          <button onclick="confirmarRotacao()">Confirmar Rotação</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE ALOCAR LOTE EM PIQUETE PRONTO -->
+    <div class="modal-backdrop" id="modal-alocar" style="display: none;">
+      <div class="modal">
+        <h3>🐄 Colocar Lote para Pastar</h3>
+        <p id="alocar-desc"></p>
+        <input type="hidden" id="alocar-id" />
+
+        <label>Escolher Lote Disponível</label>
+        <select id="alocar-lote-select" onchange="alternarCamposNovoLote()"></select>
+
+        <div id="novo-lote-campos" style="margin-top: 10px;">
+          <label>Nome do Novo Lote</label>
+          <input type="text" id="novo-lote-nome" placeholder="Ex: Lote Novilhas" />
+          <label>Quantidade de Cabeças</label>
+          <input type="number" id="novo-lote-qtd" placeholder="Ex: 30" min="1" />
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
+          <button onclick="confirmarAlocacao()">Iniciar Pastejo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE EXCLUSÃO DE PIQUETE -->
+    <div class="modal-backdrop" id="modal-excluir" style="display: none;">
+      <div class="modal">
+        <h3>🗑️ Excluir Piquete</h3>
+        <p id="excluir-desc"></p>
+        <input type="hidden" id="excluir-id" />
+
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
+          <button class="btn-danger" onclick="confirmarExclusao()">Excluir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO DO LOTE -->
+    <div class="modal-backdrop" id="modal-editar-lote" style="display: none;">
+      <div class="modal">
+        <h3>🐄 Editar Lote</h3>
+        <input type="hidden" id="edit-lote-id" />
+
+        <label>Identificação do Lote</label>
+        <input type="text" id="edit-lote-nome" />
+
+        <label>Quantidade de Cabeças</label>
+        <input type="number" id="edit-lote-qtd" min="1" />
+
+        <label>Peso Médio (kg)</label>
+        <input type="number" id="edit-lote-peso" min="1" />
+
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
+          <button onclick="salvarEdicaoLote()">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE EXCLUSÃO DE LOTE -->
+    <div class="modal-backdrop" id="modal-excluir-lote" style="display: none;">
+      <div class="modal">
+        <h3>🗑️ Excluir Lote</h3>
+        <p id="excluir-lote-desc"></p>
+        <input type="hidden" id="excluir-lote-id" />
+
+        <div class="modal-actions">
+          <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
+          <button class="btn-danger" onclick="confirmarExclusaoLote()">Excluir</button>
+        </div>
+      </div>
     </div>
 
     <script src="app.js"></script>
