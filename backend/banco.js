@@ -9,7 +9,7 @@ const {Pool} = pg;
 export const banco = new Pool ({
     user: 'postgres',  //nome de usuario pra acessar o banco (pode e deve ser alterado)
     host: 'localhost',  //onde está rodando
-    database: 'PastoVerde', //nome do banco de dados
-    pasword: 'sua_senha',    //senha do Postgres (pode e deve ser alterado)
+    database: 'pastoverde', //nome do banco de dados
+    password: 'postgres',    //senha do Postgres (pode e deve ser alterado)
     port: 5432,  //porta padrão do Postgres(pode ser alterado)
-})
+})  
