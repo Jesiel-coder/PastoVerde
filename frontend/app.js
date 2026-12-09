@@ -652,13 +652,18 @@ window.addEventListener("offline", () => {
 sincronizarEAtualizar();
 setInterval(verificarConexaoBanco, 3000);
 
-  if ("serviceWorker" in navigator) {
+  if (!("serviceWorker" in navigator)) {
+  alert("Modo offline indisponível: abra pelo link HTTPS do túnel, não por http://IP.");
+} else {
   navigator.serviceWorker
     .register("/sw.js")
+    .then(() => navigator.serviceWorker.ready)
     .then(reg => {
-      console.log("SW registrado:", reg.scope);
+      console.log("SW pronto:", reg.scope);
+      if (!localStorage.getItem("pv_sw_ok")) {
+        localStorage.setItem("pv_sw_ok", "1");
+        alert("✓ Modo offline pronto");
+      }
     })
-    .catch(err => {
-      alert("Erro no modo offline (SW): " + err.message);
-    });
+    .catch(err => alert("Erro no modo offline (SW): " + err.message));
 }
