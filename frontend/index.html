@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>PastoVerde — Gestão de Pastejo Rotacionado</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="manifest" href="manifest.json" />
@@ -23,11 +23,11 @@
         <div class="form-row">
           <div class="field">
             <label for="nome">Nome do Piquete</label>
-            <input type="text" id="nome" placeholder="Ex: Piquete 05 - Nascente" />
+            <input type="text" id="nome" inputmode="text" autocomplete="off" placeholder="Ex: Piquete 05 - Nascente" />
           </div>
           <div class="field">
             <label for="area">Área (ha)</label>
-            <input type="number" id="area" placeholder="Ex: 5.5" step="0.1" />
+            <input type="number" id="area" inputmode="decimal" placeholder="Ex: 5.5" step="0.1" />
           </div>
           <div class="field">
             <label for="capim">Espécie do Capim</label>
@@ -55,10 +55,10 @@
         <h3>✏️ Editar Piquete</h3>
         <input type="hidden" id="edit-id" />
         <label>Nome</label>
-        <input type="text" id="edit-nome" />
+        <input type="text" id="edit-nome" inputmode="text" autocomplete="off" />
 
         <label>Área (ha)</label>
-        <input type="number" id="edit-area" step="0.1" />
+        <input type="number" id="edit-area" inputmode="decimal" step="0.1" />
 
         <label>Espécie do Capim</label>
         <select id="edit-capim">
@@ -76,7 +76,7 @@
         </select>
 
         <label>Dias no Ciclo Atual</label>
-        <input type="number" id="edit-dias" min="0" />
+        <input type="number" id="edit-dias" inputmode="numeric" min="0" />
 
         <div class="modal-actions">
           <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
@@ -114,9 +114,9 @@
 
         <div id="novo-lote-campos" style="margin-top: 10px;">
           <label>Nome do Novo Lote</label>
-          <input type="text" id="novo-lote-nome" placeholder="Ex: Lote Novilhas" />
+          <input type="text" id="novo-lote-nome" inputmode="text" autocomplete="off" placeholder="Ex: Lote Novilhas" />
           <label>Quantidade de Cabeças</label>
-          <input type="number" id="novo-lote-qtd" placeholder="Ex: 30" min="1" />
+          <input type="number" id="novo-lote-qtd" inputmode="numeric" placeholder="Ex: 30" min="1" />
         </div>
 
         <div class="modal-actions">
@@ -147,13 +147,13 @@
         <input type="hidden" id="edit-lote-id" />
 
         <label>Identificação do Lote</label>
-        <input type="text" id="edit-lote-nome" />
+        <input type="text" id="edit-lote-nome" inputmode="text" autocomplete="off" />
 
         <label>Quantidade de Cabeças</label>
-        <input type="number" id="edit-lote-qtd" min="1" />
+        <input type="number" id="edit-lote-qtd" inputmode="numeric" min="1" />
 
         <label>Peso Médio (kg)</label>
-        <input type="number" id="edit-lote-peso" min="1" />
+        <input type="number" id="edit-lote-peso" inputmode="decimal" min="1" />
 
         <div class="modal-actions">
           <button class="btn-sec" onclick="fecharModais()">Cancelar</button>

@@ -1,0 +1,13 @@
+PASTOVERDE — ABRIR E INSTALAR NO CELULAR PELO VS CODE
+
+1. Com o "node servidor.js" rodando, abra a aba "Portas" (Ports) no
+   painel inferior do VS Code (ao lado de Terminal).
+2. Clique em "Encaminhar uma Porta", digite 3000 e aperte Enter.
+3. Clique com o botão direito na coluna "Visibilidade" da porta 3000
+   e mude de "Privada" para "Pública".
+4. Copie o link HTTPS gerado (ex: https://...-3000.brs.devtunnels.ms)
+   e abra diretamente no Google Chrome do celular.
+5. No Chrome do celular, toque nos três pontinhos (⋮) ->
+   "Instalar aplicativo" (ou "Adicionar à tela inicial").
+6. Abra o app pelo ícone na tela inicial (depois de instalado, pode
+   desligar a internet que ele continua funcionando offline).

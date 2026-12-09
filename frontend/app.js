@@ -616,8 +616,54 @@ function fecharModais() {
   document.getElementById("modal-excluir-lote").style.display = "none";
 }
 
-window.addEventListener("online", sincronizarEAtualizar);
+let estavaOnline = null;
+
+async function verificarConexaoBanco() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2000);
+
+    const res = await fetch(`${API_URL}/teste`, {
+      cache: "no-store",
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+
+    if (!res.ok) throw new Error("PostgreSQL offline");
+
+    if (estavaOnline === false || lerFila().length > 0) {
+      await sincronizarEAtualizar();
+    } else {
+      atualizarStatus(true);
+    }
+    estavaOnline = true;
+  } catch {
+    estavaOnline = false;
+    atualizarStatus(false);
+  }
+}
+
+window.addEventListener("online", verificarConexaoBanco);
+window.addEventListener("offline", () => {
+  estavaOnline = false;
+  atualizarStatus(false);
+});
+
 sincronizarEAtualizar();
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js");
+setInterval(verificarConexaoBanco, 3000);
+
+  if (!("serviceWorker" in navigator)) {
+  alert("Modo offline indisponível: abra pelo link HTTPS do túnel, não por http://IP.");
+} else {
+  navigator.serviceWorker
+    .register("/sw.js")
+    .then(() => navigator.serviceWorker.ready)
+    .then(reg => {
+      console.log("SW pronto:", reg.scope);
+      if (!localStorage.getItem("pv_sw_ok")) {
+        localStorage.setItem("pv_sw_ok", "1");
+        alert("✓ Modo offline pronto");
+      }
+    })
+    .catch(err => alert("Erro no modo offline (SW): " + err.message));
 }
